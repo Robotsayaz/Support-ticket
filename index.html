@@ -1,0 +1,673 @@
+# Support-ticket
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support Technique — Ticket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A1930;
+    --panel:#0E2140;
+    --panel-2:#122A4E;
+    --line:#25406B;
+    --text:#EAF2FF;
+    --muted:#7C93B8;
+    --amber:#5EEAD4;
+    --amber-dim:#2D6E63;
+    --gold:#FBBF24;
+    --gold-dim:#8a6a1d;
+    --green:#4ADE80;
+    --red:#F87171;
+    --red-dim:#7a3230;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(rgba(94,234,212,0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94,234,212,0.055) 1px, transparent 1px),
+      radial-gradient(circle at 15% 0%, rgba(94,234,212,0.07), transparent 42%),
+      radial-gradient(circle at 100% 20%, rgba(251,191,36,0.05), transparent 45%);
+    background-size:26px 26px, 26px 26px, auto, auto;
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:24px 14px 60px;
+  }
+  .device{ width:100%; max-width:480px; }
+
+  .header{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .led{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--muted);
+    box-shadow:0 0 0 3px rgba(139,147,161,0.12);
+    transition:.3s;
+  }
+  .led.on{
+    background:var(--green);
+    box-shadow:0 0 0 4px rgba(74,222,128,0.18), 0 0 10px rgba(74,222,128,0.6);
+  }
+  .brand-text{
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    letter-spacing:.14em; color:var(--muted); text-transform:uppercase;
+  }
+  .ticket-id{
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    color:var(--amber); letter-spacing:.05em;
+  }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:14px; padding:20px; margin-bottom:14px;
+  }
+  h1{ font-size:19px; font-weight:600; line-height:1.35; margin-bottom:4px; }
+  .sub{ color:var(--muted); font-size:13px; line-height:1.5; margin-bottom:18px; }
+
+  .lang-row{ display:flex; gap:8px; }
+  .lang-btn{
+    flex:1; padding:12px 6px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel-2); color:var(--text);
+    font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:600;
+    letter-spacing:.05em; cursor:pointer; transition:.15s;
+  }
+  .lang-btn:hover{ border-color:var(--amber); }
+  .lang-btn.active{
+    background:linear-gradient(180deg,#2a2314,#211c10);
+    border-color:var(--amber); color:var(--amber);
+  }
+
+  .field-label{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+    margin:18px 0 8px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .field-label:first-child{ margin-top:0; }
+  .field-label .req{ color:var(--red); font-size:9px; }
+
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+  input[type=text]{
+    width:100%; padding:12px 12px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel-2); color:var(--text);
+    font-family:'IBM Plex Mono', monospace; font-size:13.5px;
+  }
+  input[type=text]::placeholder{ color:#4b5563; }
+  input[type=text]:focus{ outline:none; border-color:var(--amber); }
+
+  textarea{
+    width:100%; min-height:64px; padding:12px; border-radius:10px;
+    border:1px solid var(--line); background:var(--panel-2); color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif; font-size:13.5px; resize:vertical;
+  }
+  textarea:focus{ outline:none; border-color:var(--amber); }
+
+  .choice-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .choice-grid.three{ grid-template-columns:1fr 1fr 1fr; }
+  .choice{
+    padding:14px 10px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel-2); color:var(--text); font-size:13px; font-weight:500;
+    text-align:left; cursor:pointer; transition:.15s; position:relative;
+  }
+  .choice .tag{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:9.5px;
+    color:var(--muted); letter-spacing:.08em; margin-bottom:3px;
+  }
+  .choice:hover{ border-color:#43506333; }
+  .choice.selected{
+    border-color:var(--amber); background:linear-gradient(180deg,#0f2c2a,#0c221f);
+  }
+  .choice.selected .tag{ color:var(--amber); }
+  .choice.priority::after{
+    content:"BE ▲"; position:absolute; top:8px; right:10px;
+    font-family:'IBM Plex Mono',monospace; font-size:8.5px;
+    color:var(--gold-dim); letter-spacing:.06em;
+  }
+  .choice.priority.selected::after{ color:var(--gold); }
+
+  /* site check-in */
+  .checkin-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .checkin{
+    padding:16px 10px; border-radius:12px; border:1px solid var(--line);
+    background:var(--panel-2); text-align:center; cursor:pointer; transition:.2s;
+    position:relative; overflow:hidden;
+  }
+  .checkin .icon{ font-size:20px; display:block; margin-bottom:6px; position:relative; z-index:2;}
+  .checkin .label{ font-size:12.5px; font-weight:600; position:relative; z-index:2;}
+  .checkin.selected{ border-color:var(--green); }
+  .checkin.selected.remote{ border-color:var(--amber); }
+  .ping{
+    position:absolute; top:50%; left:50%; width:10px; height:10px;
+    margin:-5px 0 0 -5px; border-radius:50%; background:var(--green);
+    opacity:0; z-index:1;
+  }
+  .checkin.selected .ping{ animation:ping 1.4s ease-out; }
+  .checkin.selected.remote .ping{ background:var(--amber); }
+  @keyframes ping{
+    0%{ opacity:.7; transform:scale(1); }
+    100%{ opacity:0; transform:scale(14); }
+  }
+
+  .note{
+    display:flex; gap:8px; align-items:flex-start;
+    background:#1c1810; border:1px solid var(--gold-dim); border-radius:10px;
+    padding:10px 12px; margin-top:10px; font-size:12.5px; color:#d9c176; line-height:1.5;
+  }
+
+  /* connection checklist */
+  .checklist{ display:flex; flex-direction:column; gap:8px; }
+  .check-item{
+    display:flex; gap:12px; align-items:flex-start;
+    border:1px solid var(--line); background:var(--panel-2);
+    border-radius:10px; padding:12px; cursor:pointer; transition:.15s;
+  }
+  .check-item.checked{ border-color:var(--green); background:linear-gradient(180deg,#132018,#101a14); }
+  .check-badge{
+    flex-shrink:0; width:26px; height:26px; border-radius:7px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:700;
+    background:var(--panel); border:1px solid var(--line); color:var(--muted);
+    transition:.15s;
+  }
+  .check-item.checked .check-badge{
+    background:var(--green); border-color:var(--green); color:#0a1a10;
+  }
+  .check-text .t{ font-size:13px; font-weight:600; margin-bottom:2px; }
+  .check-text .d{ font-size:11.5px; color:var(--muted); line-height:1.4; }
+
+  /* severity / alarm panel */
+  .severity-grid{ display:flex; flex-direction:column; gap:8px; }
+  .severity{
+    border-radius:10px; border:1px solid var(--line); background:var(--panel-2);
+    padding:12px 14px; cursor:pointer; transition:.15s; border-left:4px solid var(--line);
+  }
+  .severity .s-title{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; font-weight:700;
+    letter-spacing:.04em; margin-bottom:3px;
+  }
+  .severity .s-desc{ font-size:12px; color:var(--muted); line-height:1.5; }
+  .severity.critical{ border-left-color:var(--red-dim); }
+  .severity.critical .s-title{ color:#c97a68; }
+  .severity.critical.selected{
+    border-color:var(--red); background:linear-gradient(180deg,#2a1712,#1c1210);
+    box-shadow:0 0 0 1px var(--red) inset;
+  }
+  .severity.critical.selected .s-title{ color:var(--red); }
+  .severity.degraded{ border-left-color:var(--gold-dim); }
+  .severity.degraded .s-title{ color:#d4b25e; }
+  .severity.degraded.selected{
+    border-color:var(--gold); background:linear-gradient(180deg,#241f10,#1c1810);
+    box-shadow:0 0 0 1px var(--gold) inset;
+  }
+  .severity.degraded.selected .s-title{ color:var(--gold); }
+
+  .ticket{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; line-height:1.9;
+    color:var(--muted); border-top:1px dashed var(--line); margin-top:18px; padding-top:14px;
+  }
+  .ticket .row{ display:flex; justify-content:space-between; gap:10px; }
+  .ticket .row span:first-child{ color:#5b6472; }
+  .ticket .row span:last-child{ color:var(--text); text-align:right; max-width:58%; }
+  .ticket .row .pending{ color:#4b5563; font-style:italic; }
+
+  .send-btn{
+    width:100%; margin-top:18px; padding:15px; border-radius:12px; border:none;
+    background:linear-gradient(180deg,#1d2c3f,#182337); color:#5b6472;
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:13.5px;
+    letter-spacing:.06em; cursor:not-allowed; transition:.2s; pointer-events:none;
+  }
+  .send-btn.ready{
+    background:linear-gradient(180deg, var(--amber), #34a896); color:#04241f;
+    cursor:pointer; pointer-events:auto; box-shadow:0 8px 22px rgba(94,234,212,0.25);
+  }
+  .send-btn.ready:active{ transform:scale(0.98); }
+
+  .footer-note{
+    text-align:center; color:#4b5563; font-size:11px; margin-top:16px; line-height:1.6;
+  }
+
+  /* confirmation screen */
+  #confirmScreen{ display:none; }
+  #confirmScreen.visible{ display:block; animation:fade .3s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
+  .confirm-icon{
+    width:44px; height:44px; border-radius:50%; background:linear-gradient(180deg,var(--green),#2fa85f);
+    display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:14px;
+  }
+  .confirm-order{
+    display:flex; flex-direction:column; gap:6px; margin-top:14px;
+  }
+  .confirm-order .o-item{
+    display:flex; gap:10px; align-items:center; font-size:12.5px; color:var(--text);
+  }
+  .confirm-order .o-num{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--green);
+    width:16px;
+  }
+  .eta{
+    margin-top:16px; padding:12px; border-radius:10px; background:var(--panel-2);
+    border:1px solid var(--line); font-size:12.5px; color:var(--muted);
+  }
+  .eta b{ color:var(--text); }
+</style>
+</head>
+<body>
+<div class="device">
+
+  <div class="header">
+    <div class="brand">
+      <div class="led" id="statusLed"></div>
+      <div class="brand-text">Support · Technicien Senior BE</div>
+    </div>
+    <div class="ticket-id" id="ticketId">TCK-----</div>
+  </div>
+
+  <div id="formFlow">
+
+    <div class="panel">
+      <h1>Support technique</h1>
+      <div class="sub" id="langSub">Choisissez votre langue pour démarrer votre demande.</div>
+      <div class="lang-row">
+        <button class="lang-btn active" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="nl">NL</button>
+      </div>
+    </div>
+
+    <div class="panel">
+
+      <div class="field-label"><span data-i18n="lblName">Nom & société d'installation</span><span class="req">*</span></div>
+      <div class="two-col">
+        <input type="text" id="fullName" data-i18n-placeholder="namePlaceholder" placeholder="Nom complet">
+        <input type="text" id="company" data-i18n-placeholder="companyPlaceholder" placeholder="Société">
+      </div>
+
+      <div class="field-label"><span data-i18n="lblCountry">Pays</span><span class="req">*</span></div>
+      <div class="choice-grid three">
+        <button class="choice priority" data-field="country" data-value="Belgique"><span class="tag">01</span><span data-i18n="be">Belgique</span></button>
+        <button class="choice" data-field="country" data-value="Pays-Bas"><span class="tag">02</span><span data-i18n="nl_country">Pays-Bas</span></button>
+        <button class="choice" data-field="country" data-value="France"><span class="tag">03</span><span data-i18n="fr_country">France</span></button>
+      </div>
+
+      <div class="field-label"><span data-i18n="lblSerials">Identifiants du système</span><span class="req">*</span></div>
+      <div class="two-col">
+        <input type="text" id="inverterSN" data-i18n-placeholder="invPlaceholder" placeholder="N° série onduleur">
+        <input type="text" id="dataloggerSN" data-i18n-placeholder="logPlaceholder" placeholder="N° série datalogger">
+      </div>
+
+      <div class="field-label"><span data-i18n="lblCheckin">Où êtes-vous actuellement ?</span><span class="req">*</span></div>
+      <div class="checkin-grid">
+        <div class="checkin" data-field="site" data-value="Sur site" id="checkinOnsite">
+          <span class="ping"></span>
+          <span class="icon">📍</span>
+          <span class="label" data-i18n="onsiteNow">Sur site, devant l'installation</span>
+        </div>
+        <div class="checkin remote" data-field="site" data-value="À distance" id="checkinRemote">
+          <span class="ping"></span>
+          <span class="icon">💻</span>
+          <span class="label" data-i18n="remoteNow">À distance / bureau</span>
+        </div>
+      </div>
+
+      <div id="onsiteBlock" style="display:none;">
+        <div class="field-label"><span data-i18n="lblCode">Code installateur</span><span class="req">*</span></div>
+        <input type="text" id="installerCode" placeholder="INST-2481" data-i18n-placeholder="codePlaceholder">
+      </div>
+
+      <div class="field-label"><span data-i18n="lblIssue">Description du problème</span><span class="req">*</span></div>
+      <textarea id="issueText" data-i18n-placeholder="issuePlaceholder" placeholder="ex. Onduleur affiche erreur E-12, plus de production depuis ce matin"></textarea>
+
+      <div class="field-label" data-i18n="lblConnections">Points de connexion à photographier</div>
+      <div class="checklist" id="checklist">
+        <div class="check-item" data-check="dc">
+          <div class="check-badge">1</div>
+          <div class="check-text">
+            <div class="t" data-i18n="dcTitle">Côté DC — Panneaux → Onduleur</div>
+            <div class="d" data-i18n="dcDesc">Connecteurs MC4 des strings PV et position du sectionneur DC</div>
+          </div>
+        </div>
+        <div class="check-item" data-check="ac">
+          <div class="check-badge">2</div>
+          <div class="check-text">
+            <div class="t" data-i18n="acTitle">Côté AC — Onduleur → Compteur intelligent</div>
+            <div class="d" data-i18n="acDesc">Câblage de sortie AC jusqu'au tableau / compteur intelligent</div>
+          </div>
+        </div>
+        <div class="check-item" data-check="comm">
+          <div class="check-badge">3</div>
+          <div class="check-text">
+            <div class="t" data-i18n="commTitle">Communication — Compteur ↔ Onduleur</div>
+            <div class="d" data-i18n="commDesc">Câble RS485/Modbus ou pince CT reliant le compteur et l'onduleur</div>
+          </div>
+        </div>
+        <div class="check-item" data-check="bms">
+          <div class="check-badge">4</div>
+          <div class="check-text">
+            <div class="t" data-i18n="bmsTitle">BMS ↔ Batteries</div>
+            <div class="d" data-i18n="bmsDesc">Bus de communication BMS et liaisons entre chaque module de batterie</div>
+          </div>
+        </div>
+      </div>
+      <div class="note" data-i18n="mediaNote">
+        📎🎥 Après l'envoi, joignez dans WhatsApp : une photo par point ci-dessus, plus une courte vidéo montrant le problème.
+      </div>
+
+      <div class="field-label"><span data-i18n="lblSeverity">Niveau de sévérité</span><span class="req">*</span></div>
+      <div class="severity-grid">
+        <div class="severity critical" data-field="severity" data-value="CRITIQUE">
+          <div class="s-title" data-i18n="critTitle">🔴 CRITIQUE — Système à l'arrêt</div>
+          <div class="s-desc" data-i18n="critDesc">Aucune production, coupure totale, risque de sécurité électrique</div>
+        </div>
+        <div class="severity degraded" data-field="severity" data-value="DÉGRADÉ">
+          <div class="s-title" data-i18n="degTitle">🟡 DÉGRADÉ — Performance réduite</div>
+          <div class="s-desc" data-i18n="degDesc">Code d'erreur affiché, production partielle, ou question technique</div>
+        </div>
+      </div>
+
+      <div class="ticket" id="ticketPreview"></div>
+
+      <button class="send-btn" id="sendBtn" data-i18n="sendBtn">Envoyer via WhatsApp</button>
+    </div>
+
+    <div class="footer-note" data-i18n="footerNote">
+      En envoyant, WhatsApp s'ouvre avec votre ticket pré-rempli. Ajoutez ensuite vos photos / vidéo directement dans la conversation.
+    </div>
+
+  </div>
+
+  <div id="confirmScreen">
+    <div class="panel">
+      <div class="confirm-icon">✓</div>
+      <h1 data-i18n="dispatchedTitle">Ticket transmis</h1>
+      <div class="sub" id="dispatchedSub">Référence <b id="confirmTicketId">TCK-----</b></div>
+
+      <div class="field-label" data-i18n="orderTitle">Ordre d'envoi des photos dans WhatsApp</div>
+      <div class="confirm-order">
+        <div class="o-item"><span class="o-num">1</span><span data-i18n="dcTitle">Côté DC — Panneaux → Onduleur</span></div>
+        <div class="o-item"><span class="o-num">2</span><span data-i18n="acTitle">Côté AC — Onduleur → Compteur intelligent</span></div>
+        <div class="o-item"><span class="o-num">3</span><span data-i18n="commTitle">Communication — Compteur ↔ Onduleur</span></div>
+        <div class="o-item"><span class="o-num">4</span><span data-i18n="bmsTitle">BMS ↔ Batteries</span></div>
+        <div class="o-item"><span class="o-num">5</span><span data-i18n="videoOrder">Courte vidéo du problème</span></div>
+      </div>
+
+      <div class="eta" id="etaBox"></div>
+    </div>
+    <div class="footer-note" data-i18n="confirmFooter">
+      La conversation WhatsApp s'est ouverte dans un nouvel onglet — envoyez-la puis ajoutez vos médias dans l'ordre ci-dessus.
+    </div>
+  </div>
+
+</div>
+
+<script>
+const WHATSAPP_NUMBER = "31626763919";
+
+const i18n = {
+  fr: {
+    langSub: "Choisissez votre langue pour démarrer votre demande.",
+    lblName: "Nom & société d'installation", namePlaceholder: "Nom complet", companyPlaceholder: "Société",
+    lblCountry: "Pays", be: "Belgique", nl_country: "Pays-Bas", fr_country: "France",
+    lblSerials: "Identifiants du système", invPlaceholder: "N° série onduleur", logPlaceholder: "N° série datalogger",
+    lblCheckin: "Où êtes-vous actuellement ?", onsiteNow: "Sur site, devant l'installation", remoteNow: "À distance / bureau",
+    lblCode: "Code installateur", codePlaceholder: "ex. INST-2481",
+    lblIssue: "Description du problème",
+    issuePlaceholder: "ex. Onduleur affiche erreur E-12, plus de production depuis ce matin",
+    lblConnections: "Points de connexion à photographier",
+    dcTitle: "Côté DC — Panneaux → Onduleur", dcDesc: "Connecteurs MC4 des strings PV et position du sectionneur DC",
+    acTitle: "Côté AC — Onduleur → Compteur intelligent", acDesc: "Câblage de sortie AC jusqu'au tableau / compteur intelligent",
+    commTitle: "Communication — Compteur ↔ Onduleur", commDesc: "Câble RS485/Modbus ou pince CT reliant le compteur et l'onduleur",
+    bmsTitle: "BMS ↔ Batteries", bmsDesc: "Bus de communication BMS et liaisons entre chaque module de batterie",
+    mediaNote: "📎🎥 Après l'envoi, joignez dans WhatsApp : une photo par point ci-dessus, plus une courte vidéo montrant le problème.",
+    lblSeverity: "Niveau de sévérité",
+    critTitle: "🔴 CRITIQUE — Système à l'arrêt", critDesc: "Aucune production, coupure totale, risque de sécurité électrique",
+    degTitle: "🟡 DÉGRADÉ — Performance réduite", degDesc: "Code d'erreur affiché, production partielle, ou question technique",
+    sendBtn: "Envoyer via WhatsApp",
+    footerNote: "En envoyant, WhatsApp s'ouvre avec votre ticket pré-rempli. Ajoutez ensuite vos photos / vidéo directement dans la conversation.",
+    dispatchedTitle: "Ticket transmis", refWord: "Référence",
+    orderTitle: "Ordre d'envoi des photos dans WhatsApp",
+    videoOrder: "Courte vidéo du problème",
+    confirmFooter: "La conversation WhatsApp s'est ouverte dans un nouvel onglet — envoyez-la puis ajoutez vos médias dans l'ordre ci-dessus.",
+    etaCritBE: "🔴 Belgique · CRITIQUE — file prioritaire, réponse type sous 2h ouvrées.",
+    etaCritOther: "🔴 CRITIQUE — réponse type sous 6h ouvrées.",
+    etaDegBE: "🟡 Belgique · dégradé — réponse type sous 24h ouvrées.",
+    etaDegOther: "🟡 Dégradé — réponse type sous 48–72h ouvrées.",
+    ticketLabels: {name:"Nom", company:"Société", country:"Pays", site:"Statut", code:"Code installateur", inv:"Onduleur SN", log:"Datalogger SN", issue:"Problème", severity:"Sévérité"},
+    pending: "en attente",
+    msg: (t) => `Bonjour, nouveau ticket de support.\n\nNom: ${t.name}\nSociété: ${t.company}\nPays: ${t.country}\nStatut: ${t.site}${t.code ? `\nCode installateur: ${t.code}` : ""}\nOnduleur SN: ${t.inv}\nDatalogger SN: ${t.log}\nProblème: ${t.issue}\nSévérité: ${t.severity}\n\nRéférence: ${t.ref}\n\n(Photos des 4 points de connexion + vidéo à suivre dans ce message)`
+  },
+  en: {
+    langSub: "Choose your language to start your request.",
+    lblName: "Name & installer company", namePlaceholder: "Full name", companyPlaceholder: "Company",
+    lblCountry: "Country", be: "Belgium", nl_country: "Netherlands", fr_country: "France",
+    lblSerials: "System identifiers", invPlaceholder: "Inverter serial number", logPlaceholder: "Datalogger serial number",
+    lblCheckin: "Where are you right now?", onsiteNow: "Onsite, in front of the installation", remoteNow: "Remote / office",
+    lblCode: "Installer code", codePlaceholder: "e.g. INST-2481",
+    lblIssue: "Issue description",
+    issuePlaceholder: "e.g. Inverter shows error E-12, no production since this morning",
+    lblConnections: "Connection points to photograph",
+    dcTitle: "DC side — Panels → Inverter", dcDesc: "MC4 connectors of the PV strings and DC isolator position",
+    acTitle: "AC side — Inverter → Smart meter", acDesc: "AC output wiring up to the distribution board / smart meter",
+    commTitle: "Communication — Meter ↔ Inverter", commDesc: "RS485/Modbus cable or CT clamp linking the smart meter and inverter",
+    bmsTitle: "BMS ↔ Batteries", bmsDesc: "BMS communication bus and links between each battery module",
+    mediaNote: "📎🎥 After sending, attach in WhatsApp: one photo per point above, plus a short video showing the issue.",
+    lblSeverity: "Severity level",
+    critTitle: "🔴 CRITICAL — System down", critDesc: "No production, full outage, or electrical safety risk",
+    degTitle: "🟡 DEGRADED — Reduced performance", degDesc: "Error code shown, partial production, or a technical question",
+    sendBtn: "Send via WhatsApp",
+    footerNote: "On send, WhatsApp opens with your ticket pre-filled. Then add your photos / video directly in the chat.",
+    dispatchedTitle: "Ticket dispatched", refWord: "Reference",
+    orderTitle: "Photo sending order in WhatsApp",
+    videoOrder: "Short video of the issue",
+    confirmFooter: "The WhatsApp chat opened in a new tab — send it, then attach your media in the order above.",
+    etaCritBE: "🔴 Belgium · CRITICAL — priority queue, typical response within 2 business hours.",
+    etaCritOther: "🔴 CRITICAL — typical response within 6 business hours.",
+    etaDegBE: "🟡 Belgium · degraded — typical response within 24 business hours.",
+    etaDegOther: "🟡 Degraded — typical response within 48–72 business hours.",
+    ticketLabels: {name:"Name", company:"Company", country:"Country", site:"Status", code:"Installer code", inv:"Inverter SN", log:"Datalogger SN", issue:"Issue", severity:"Severity"},
+    pending: "pending",
+    msg: (t) => `Hello, new support ticket.\n\nName: ${t.name}\nCompany: ${t.company}\nCountry: ${t.country}\nStatus: ${t.site}${t.code ? `\nInstaller code: ${t.code}` : ""}\nInverter SN: ${t.inv}\nDatalogger SN: ${t.log}\nIssue: ${t.issue}\nSeverity: ${t.severity}\n\nReference: ${t.ref}\n\n(Photos of the 4 connection points + video to follow in this chat)`
+  },
+  nl: {
+    langSub: "Kies uw taal om uw aanvraag te starten.",
+    lblName: "Naam & installatiebedrijf", namePlaceholder: "Volledige naam", companyPlaceholder: "Bedrijf",
+    lblCountry: "Land", be: "België", nl_country: "Nederland", fr_country: "Frankrijk",
+    lblSerials: "Systeemidentificatie", invPlaceholder: "Serienummer omvormer", logPlaceholder: "Serienummer datalogger",
+    lblCheckin: "Waar bevindt u zich nu?", onsiteNow: "Ter plaatse, bij de installatie", remoteNow: "Op afstand / kantoor",
+    lblCode: "Installateurscode", codePlaceholder: "bv. INST-2481",
+    lblIssue: "Probleemomschrijving",
+    issuePlaceholder: "bv. Omvormer toont fout E-12, geen productie sinds vanmorgen",
+    lblConnections: "Aansluitpunten om te fotograferen",
+    dcTitle: "DC-zijde — Panelen → Omvormer", dcDesc: "MC4-connectoren van de PV-strings en positie van de DC-schakelaar",
+    acTitle: "AC-zijde — Omvormer → Slimme meter", acDesc: "AC-uitgangsbekabeling tot aan het verdeelbord / de slimme meter",
+    commTitle: "Communicatie — Meter ↔ Omvormer", commDesc: "RS485/Modbus-kabel of CT-klem tussen slimme meter en omvormer",
+    bmsTitle: "BMS ↔ Batterijen", bmsDesc: "BMS-communicatiebus en verbindingen tussen elke batterijmodule",
+    mediaNote: "📎🎥 Voeg na verzending in WhatsApp toe: één foto per bovenstaand punt, plus een korte video van het probleem.",
+    lblSeverity: "Ernstniveau",
+    critTitle: "🔴 KRITIEK — Systeem uitgevallen", critDesc: "Geen productie, volledige uitval, of elektrisch veiligheidsrisico",
+    degTitle: "🟡 VERMINDERD — Verminderde prestaties", degDesc: "Foutcode weergegeven, gedeeltelijke productie, of technische vraag",
+    sendBtn: "Verzenden via WhatsApp",
+    footerNote: "Bij verzenden opent WhatsApp met uw vooraf ingevuld ticket. Voeg daarna uw foto's / video rechtstreeks toe aan het gesprek.",
+    dispatchedTitle: "Ticket verzonden", refWord: "Referentie",
+    orderTitle: "Volgorde voor het versturen van foto's in WhatsApp",
+    videoOrder: "Korte video van het probleem",
+    confirmFooter: "Het WhatsApp-gesprek is geopend in een nieuw tabblad — verstuur het en voeg daarna uw media toe in bovenstaande volgorde.",
+    etaCritBE: "🔴 België · KRITIEK — prioritaire wachtrij, gebruikelijke reactietijd binnen 2 werkuren.",
+    etaCritOther: "🔴 KRITIEK — gebruikelijke reactietijd binnen 6 werkuren.",
+    etaDegBE: "🟡 België · verminderd — gebruikelijke reactietijd binnen 24 werkuren.",
+    etaDegOther: "🟡 Verminderd — gebruikelijke reactietijd binnen 48–72 werkuren.",
+    ticketLabels: {name:"Naam", company:"Bedrijf", country:"Land", site:"Status", code:"Installateurscode", inv:"Omvormer SN", log:"Datalogger SN", issue:"Probleem", severity:"Ernst"},
+    pending: "in afwachting",
+    msg: (t) => `Hallo, nieuw supportticket.\n\nNaam: ${t.name}\nBedrijf: ${t.company}\nLand: ${t.country}\nStatus: ${t.site}${t.code ? `\nInstallateurscode: ${t.code}` : ""}\nOmvormer SN: ${t.inv}\nDatalogger SN: ${t.log}\nProbleem: ${t.issue}\nErnst: ${t.severity}\n\nReferentie: ${t.ref}\n\n(Foto's van de 4 aansluitpunten + video volgen in dit bericht)`
+  }
+};
+
+let currentLang = "fr";
+const state = { country:null, site:null, severity:null };
+const checkedItems = new Set();
+let ticketRef = null;
+
+function applyLang(lang){
+  currentLang = lang;
+  document.querySelectorAll(".lang-btn").forEach(b=>b.classList.toggle("active", b.dataset.lang===lang));
+  const t = i18n[lang];
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key = el.getAttribute("data-i18n");
+    if(t[key] !== undefined) el.textContent = t[key];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+    const key = el.getAttribute("data-i18n-placeholder");
+    if(t[key] !== undefined) el.setAttribute("placeholder", t[key]);
+  });
+  const dSub = document.getElementById("dispatchedSub");
+  if(dSub) dSub.innerHTML = `${t.refWord} <b id="confirmTicketId">${ticketRef || "TCK-----"}</b>`;
+  updateTicket();
+}
+
+document.querySelectorAll(".lang-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=> applyLang(btn.dataset.lang));
+});
+
+document.querySelectorAll(".choice[data-field]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const field = btn.dataset.field;
+    document.querySelectorAll(`.choice[data-field="${field}"]`).forEach(b=>b.classList.remove("selected"));
+    btn.classList.add("selected");
+    state[field] = btn.dataset.value;
+    updateTicket();
+  });
+});
+
+document.getElementById("checkinOnsite").addEventListener("click", ()=>{
+  document.getElementById("checkinOnsite").classList.remove("selected");
+  document.getElementById("checkinRemote").classList.remove("selected");
+  void document.getElementById("checkinOnsite").offsetWidth;
+  document.getElementById("checkinOnsite").classList.add("selected");
+  state.site = "Sur site";
+  document.getElementById("onsiteBlock").style.display = "block";
+  updateTicket();
+});
+document.getElementById("checkinRemote").addEventListener("click", ()=>{
+  document.getElementById("checkinOnsite").classList.remove("selected");
+  document.getElementById("checkinRemote").classList.remove("selected");
+  void document.getElementById("checkinRemote").offsetWidth;
+  document.getElementById("checkinRemote").classList.add("selected");
+  state.site = "À distance";
+  document.getElementById("onsiteBlock").style.display = "none";
+  updateTicket();
+});
+
+document.querySelectorAll(".severity").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".severity").forEach(b=>b.classList.remove("selected"));
+    btn.classList.add("selected");
+    state.severity = btn.dataset.value;
+    updateTicket();
+  });
+});
+
+document.querySelectorAll(".check-item").forEach(item=>{
+  item.addEventListener("click", ()=>{
+    const key = item.dataset.check;
+    if(checkedItems.has(key)){
+      checkedItems.delete(key);
+      item.classList.remove("checked");
+      item.querySelector(".check-badge").textContent = item.querySelector(".check-badge").dataset.num || item.dataset.check;
+    } else {
+      checkedItems.add(key);
+      item.classList.add("checked");
+      item.querySelector(".check-badge").textContent = "✓";
+    }
+  });
+});
+document.querySelectorAll(".check-badge").forEach((b,i)=>{ b.dataset.num = i+1; });
+
+["fullName","company","inverterSN","dataloggerSN","installerCode","issueText"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", updateTicket);
+});
+
+function ticketRow(label, value, t){
+  const display = value && value.toString().trim() ? value : `<span class="pending">— ${t.pending}</span>`;
+  return `<div class="row"><span>${label}</span><span>${display}</span></div>`;
+}
+
+function updateTicket(){
+  const t = i18n[currentLang];
+  const name = document.getElementById("fullName").value;
+  const company = document.getElementById("company").value;
+  const code = document.getElementById("installerCode").value;
+  const inv = document.getElementById("inverterSN").value;
+  const log = document.getElementById("dataloggerSN").value;
+  const issue = document.getElementById("issueText").value;
+  const onsiteVisible = document.getElementById("onsiteBlock").style.display === "block";
+
+  let html = "";
+  html += ticketRow(t.ticketLabels.name, name, t);
+  html += ticketRow(t.ticketLabels.company, company, t);
+  html += ticketRow(t.ticketLabels.country, state.country, t);
+  html += ticketRow(t.ticketLabels.site, state.site, t);
+  if(onsiteVisible) html += ticketRow(t.ticketLabels.code, code, t);
+  html += ticketRow(t.ticketLabels.inv, inv, t);
+  html += ticketRow(t.ticketLabels.log, log, t);
+  html += ticketRow(t.ticketLabels.issue, issue ? (issue.length>26 ? issue.slice(0,26)+"…" : issue) : "", t);
+  html += ticketRow(t.ticketLabels.severity, state.severity, t);
+  document.getElementById("ticketPreview").innerHTML = html;
+
+  const requiredOk = name.trim() && company.trim() && state.country && state.site &&
+    inv.trim() && log.trim() && issue.trim() && state.severity &&
+    (!onsiteVisible || code.trim());
+
+  const led = document.getElementById("statusLed");
+  const sendBtn = document.getElementById("sendBtn");
+  led.classList.toggle("on", requiredOk);
+  sendBtn.classList.toggle("ready", requiredOk);
+
+  if(requiredOk && !ticketRef){
+    ticketRef = "TCK-" + Math.floor(1000 + Math.random()*9000);
+    document.getElementById("ticketId").textContent = ticketRef;
+  }
+}
+
+document.getElementById("sendBtn").addEventListener("click", ()=>{
+  if(!document.getElementById("sendBtn").classList.contains("ready")) return;
+  const t = i18n[currentLang];
+  const payload = {
+    name: document.getElementById("fullName").value,
+    company: document.getElementById("company").value,
+    country: state.country,
+    site: state.site,
+    code: document.getElementById("installerCode").value,
+    inv: document.getElementById("inverterSN").value,
+    log: document.getElementById("dataloggerSN").value,
+    issue: document.getElementById("issueText").value,
+    severity: state.severity,
+    ref: ticketRef
+  };
+  const message = t.msg(payload);
+  const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  window.open(url, "_blank");
+
+  // build ETA line
+  const isBE = state.country === "Belgique" || state.country === "Belgium" || state.country === "België";
+  const isCritical = state.severity === "CRITIQUE" || state.severity === "CRITICAL" || state.severity === "KRITIEK";
+  let etaKey;
+  if(isCritical) etaKey = isBE ? "etaCritBE" : "etaCritOther";
+  else etaKey = isBE ? "etaDegBE" : "etaDegOther";
+  document.getElementById("etaBox").innerHTML = t[etaKey];
+  document.getElementById("confirmTicketId").textContent = ticketRef;
+
+  document.getElementById("formFlow").style.display = "none";
+  document.getElementById("confirmScreen").classList.add("visible");
+});
+
+updateTicket();
+</script>
+</body>
+</html>
